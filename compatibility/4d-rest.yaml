@@ -1,0 +1,132 @@
+# Compatibility ledger for 4D REST/ORDA protocol features.
+#
+# Features marked verified were exercised by a recorded run against the named real
+# 4D Server version on the listed date. The in-memory reference/test server in
+# test/reference-server is only a test double and is not certification.
+protocol:
+  name: "4D REST / ORDA"
+
+servers:
+  - version: "21.3 LTS (build 21.100719)"
+    status: partial
+    notes: >-
+      Recorded run on 2026-12-26 with test/fresh-consumer :real4dCheck
+      (consumer.RealCheckKt). The HTTP Server header reports 4D/21.0.3. Core
+      force-login, catalog, query, CRUD, lock, function and raw-REST paths passed.
+      Upload, legacy login and session expiry/limits were not verified.
+
+  - version: "21 R4"
+    status: unverified
+    notes: "Listed by the design; not tested in this repository."
+
+features:
+  catalog:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: "Catalog discovery and computed-attribute descriptor verified on a real server."
+
+  force_login:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: >-
+      Guest data access was rejected (401), then ds.authentify through
+      $catalog/authentify succeeded and the authenticated cookie allowed data access.
+
+  legacy_login:
+    status: unverified
+    versions: []
+    note: "Implemented as an opt-in authentication mode; not exercised against real 4D."
+
+  session_cookies:
+    status: unverified
+    versions: []
+    note: >-
+      Session cookie was exercised by the force-login run, but persistence, expiry
+      and session-limit behavior remain untested.
+
+  entity_query:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: >-
+      Filter (comparison, spaces around operators), DESC order, top, attribute
+      lookup and computed-attribute values were exercised. Full 4D query-language
+      and $params coverage remains out of scope.
+
+  entity_update:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: >-
+      Stamped create/update and stale __STAMP conflict were verified. Stamped
+      delete was also exercised by the same run.
+
+  entity_set:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: "Entity-set creation, paging and release were verified."
+
+  entity_set_release:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: >-
+      Release uses POST /rest/$entityset/$release at the REST root, not a
+      data-class-qualified URL. The data-class path returns 404.
+
+  entity_lock:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: >-
+      Lock and unlock succeeded after making the POST body an empty JSON object;
+      a bodyless POST was rejected by the real server with a JSON parse error.
+
+  dataclass_functions:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: >-
+      Positional arguments are sent as a JSON array in the POST body. The same
+      run verified an entity function call.
+
+  raw_rest:
+    status: verified
+    versions: ["21.3 LTS"]
+    verified_against:
+      - version: "21.3 LTS (build 21.100719)"
+        date: "2026-12-26"
+        suite: "test/fresh-consumer :real4dCheck (consumer.RealCheckKt)"
+    note: "A raw GET with $top was validated against the real server."
+
+  file_upload:
+    status: unverified
+    versions: []
+    note: "Raw-byte upload implemented; no real image/blob upload or download verification."

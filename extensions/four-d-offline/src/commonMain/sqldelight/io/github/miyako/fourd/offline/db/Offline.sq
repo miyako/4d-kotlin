@@ -1,0 +1,125 @@
+CREATE TABLE catalog (
+    server_id TEXT NOT NULL,
+    schema_json TEXT NOT NULL,
+    schema_version TEXT,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (server_id)
+);
+
+CREATE TABLE cached_entities (
+    server_id TEXT NOT NULL,
+    data_class TEXT NOT NULL,
+    entity_key TEXT NOT NULL,
+    stamp INTEGER,
+    timestamp TEXT,
+    entity_json TEXT NOT NULL,
+    cached_at INTEGER NOT NULL,
+    PRIMARY KEY (server_id, data_class, entity_key)
+);
+
+CREATE TABLE cached_queries (
+    server_id TEXT NOT NULL,
+    query_id TEXT NOT NULL,
+    data_class TEXT NOT NULL,
+    query_json TEXT NOT NULL,
+    result_keys TEXT NOT NULL,
+    cached_at INTEGER NOT NULL,
+    PRIMARY KEY (server_id, query_id)
+);
+
+CREATE TABLE outbox (
+    operation_id TEXT NOT NULL,
+    server_id TEXT NOT NULL,
+    data_class TEXT NOT NULL,
+    entity_key TEXT,
+    operation_type TEXT NOT NULL,
+    base_stamp INTEGER,
+    payload_json TEXT NOT NULL,
+    sequence INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    error_message TEXT,
+    server_json TEXT,
+    PRIMARY KEY (operation_id)
+);
+
+CREATE TABLE sync_metadata (
+    server_id TEXT NOT NULL,
+    meta_key TEXT NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (server_id, meta_key)
+);
+
+selectCatalog:
+SELECT * FROM catalog WHERE server_id = ?;
+
+upsertCatalog:
+INSERT OR REPLACE INTO catalog(server_id, schema_json, schema_version, updated_at)
+VALUES (?, ?, ?, ?);
+
+deleteCatalog:
+DELETE FROM catalog WHERE server_id = ?;
+
+upsertEntity:
+INSERT OR REPLACE INTO cached_entities(server_id, data_class, entity_key, stamp, timestamp, entity_json, cached_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectEntity:
+SELECT * FROM cached_entities WHERE server_id = ? AND data_class = ? AND entity_key = ?;
+
+selectEntities:
+SELECT * FROM cached_entities WHERE server_id = ? AND data_class = ? ORDER BY entity_key;
+
+deleteEntity:
+DELETE FROM cached_entities WHERE server_id = ? AND data_class = ? AND entity_key = ?;
+
+deleteEntitiesForClass:
+DELETE FROM cached_entities WHERE server_id = ? AND data_class = ?;
+
+upsertQuery:
+INSERT OR REPLACE INTO cached_queries(server_id, query_id, data_class, query_json, result_keys, cached_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectQuery:
+SELECT * FROM cached_queries WHERE server_id = ? AND query_id = ?;
+
+deleteQuery:
+DELETE FROM cached_queries WHERE server_id = ? AND query_id = ?;
+
+deleteQueriesForClass:
+DELETE FROM cached_queries WHERE server_id = ? AND data_class = ?;
+
+insertOutbox:
+INSERT INTO outbox(operation_id, server_id, data_class, entity_key, operation_type, base_stamp, payload_json, sequence, created_at, status, retry_count, error_message, server_json)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateOutboxStatus:
+UPDATE outbox SET status = ?, retry_count = ?, error_message = ?, server_json = ? WHERE operation_id = ?;
+
+updateOutboxPayload:
+UPDATE outbox SET payload_json = ?, base_stamp = ?, status = ?, error_message = ?, server_json = ? WHERE operation_id = ?;
+
+deleteOutbox:
+DELETE FROM outbox WHERE operation_id = ?;
+
+selectOutbox:
+SELECT * FROM outbox WHERE operation_id = ?;
+
+selectOutboxOrdered:
+SELECT * FROM outbox WHERE server_id = ? ORDER BY sequence;
+
+selectOutboxPending:
+SELECT * FROM outbox WHERE server_id = ? AND status = 'PENDING' ORDER BY sequence;
+
+selectOutboxByStatus:
+SELECT * FROM outbox WHERE server_id = ? AND status = ? ORDER BY sequence;
+
+nextOutboxSequence:
+SELECT COALESCE(MAX(sequence), 0) + 1 FROM outbox WHERE server_id = ?;
+
+getMetadata:
+SELECT meta_value FROM sync_metadata WHERE server_id = ? AND meta_key = ?;
+
+putMetadata:
+INSERT OR REPLACE INTO sync_metadata(server_id, meta_key, meta_value) VALUES (?, ?, ?);

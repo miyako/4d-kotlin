@@ -1,0 +1,17 @@
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+.konan/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+samples/ios/Pods/
+samples/android/.externalNativeBuild/
+reference-server/Data/
+test/fourd-server/Data/
+test/fourd-server/userPreferences.*/
+.DS_Store

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<preferences stamp="2">
+	<com.4d>
+		<web>
+			<standalone_server>
+				<configuration allowHttp="true" allow_ssl="false" port_number="19712" publish_at_startup="true" listening_address="0.0.0.0"/>
+				<rest launch_at_startup="true" rest_prefix="rest"/>
+			</standalone_server>
+		</web>
+	</com.4d>
+</preferences>

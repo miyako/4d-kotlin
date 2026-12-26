@@ -1,0 +1,42 @@
+{
+  "forceLogin": true,
+  "restrictedByDefault": true,
+  "privileges": [
+    {
+      "privilege": "fullAccess",
+      "includes": []
+    }
+  ],
+  "roles": [
+    {
+      "role": "admin",
+      "privileges": [
+        "fullAccess"
+      ]
+    }
+  ],
+  "permissions": {
+    "allowed": [
+      {
+        "applyTo": "ds",
+        "type": "datastore",
+        "read": [
+          "fullAccess"
+        ],
+        "create": [
+          "fullAccess"
+        ],
+        "update": [
+          "fullAccess"
+        ],
+        "drop": [
+          "fullAccess"
+        ],
+        "execute": [
+          "fullAccess"
+        ],
+        "promote": []
+      }
+    ]
+  }
+}
